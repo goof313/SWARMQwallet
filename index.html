@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWARMQwallet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --graphite: #0b0c0e;
+    --iron: #15181b;
+    --oxide: #7fd4e8;
+    --engrave: #262b30;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 26px;
+    background: radial-gradient(130% 90% at 50% -10%, #15181c 0%, #0a0c0e 55%, #07080a 100%);
+    font-family: 'Saira Semi Condensed', system-ui, sans-serif;
+    color: #cfd6dc;
+  }
+  .wrap { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .plate {
+    position: relative; border-radius: 9px; overflow: hidden;
+    background:
+      repeating-linear-gradient(97deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.03) 1px 2px, transparent 2px 4px),
+      linear-gradient(161deg, #d8dee3 0%, #b3bac1 30%, #c8cfd5 54%, #a6adb4 78%, #c4cbd2 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.55);
+  }
+  .well {
+    background: linear-gradient(180deg, #0d0f11, #16191c);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.85), inset 0 -1px 0 rgba(255,255,255,.12), 0 1px 0 rgba(255,255,255,.4);
+    border-radius: 6px;
+  }
+  .etch { color: var(--engrave); text-shadow: 0 1px 0 rgba(255,255,255,.55); }
+  h1, h2 { margin: 0; font-weight: 600; letter-spacing: .12em; }
+  h1 { font-size: 19px; } h2 { font-size: 17px; }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .rail { padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+  .wordmark { font-size: 25px; font-weight: 600; letter-spacing: .16em; }
+  .cols { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .col-wallet { flex: 1 1 430px; min-width: 0; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+  .col-net { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  label > span { display: block; font-size: 12.5px; color: #363c42; margin-bottom: 5px; }
+  input[type=text], input[type=url] {
+    width: 100%; min-height: 44px; padding: 0 13px; border: 0; border-radius: 5px;
+    background: linear-gradient(180deg, #0d0f11, #16191c);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.85), 0 1px 0 rgba(255,255,255,.4);
+    color: #cfd6dc; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px;
+  }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--oxide); outline-offset: 2px; }
+  button {
+    min-height: 44px; padding: 0 16px; border: 0; border-radius: 5px; cursor: pointer;
+    font-family: 'Saira Semi Condensed', sans-serif; font-size: 14px; letter-spacing: .1em; color: #0c0e10;
+    background: linear-gradient(180deg, #d6dce1, #9ba2a9);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 2px 4px rgba(0,0,0,.5);
+  }
+  button.primary {
+    color: #07090a; font-size: 15px; letter-spacing: .12em; min-height: 48px;
+    background: linear-gradient(180deg, #a9e6f5, #5fb6cd);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 3px 10px rgba(95,182,205,.3), 0 2px 4px rgba(0,0,0,.5);
+  }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .readout { padding: 22px 20px; }
+  .readout .big { font-size: 38px; font-weight: 500; color: var(--oxide); text-shadow: 0 0 18px rgba(127,212,232,.4); line-height: 1.05; }
+  .lbl { font-size: 12.5px; letter-spacing: .14em; color: #7d868e; }
+  .tiles { display: flex; gap: 20px; flex-wrap: wrap; }
+  .tile { flex: 1 1 180px; min-width: 0; padding: 18px 20px; }
+  .tile .v { font-size: 21px; color: var(--engrave); }
+  .tile .u { font-size: 12.5px; color: #4a5157; margin-top: 4px; }
+  .listrow { display: flex; gap: 14px; align-items: center; padding: 11px 15px; border-top: 1px solid rgba(255,255,255,.055); font-size: 12.5px; }
+  .gauge { position: relative; height: 17px; border-radius: 3px; background: linear-gradient(180deg, #090b0c, #121517); box-shadow: inset 0 2px 5px rgba(0,0,0,.9); }
+  .gauge .fill { position: absolute; top: 0; bottom: 0; right: 0; border-radius: 3px; background: linear-gradient(270deg, rgba(127,212,232,.22), var(--oxide)); box-shadow: 0 0 14px rgba(127,212,232,.45); }
+  .gauge .tip { position: absolute; top: -6px; bottom: -6px; width: 2px; background: #eff6f9; box-shadow: 0 0 8px rgba(255,255,255,.7); }
+  .led { width: 8px; height: 8px; border-radius: 50%; background: #6d757c; }
+  .led.on { background: var(--oxide); box-shadow: 0 0 7px var(--oxide); }
+  .note { font-size: 13px; line-height: 1.55; color: #3a4046; max-width: 66ch; }
+  .msg { padding: 11px 13px; border-radius: 5px; font-size: 13px; }
+  .msg.err { background: rgba(120,40,40,.25); color: #ffb3b3; box-shadow: inset 0 0 0 1px rgba(255,120,120,.3); }
+  .msg.ok { background: rgba(40,100,120,.25); color: var(--oxide); box-shadow: inset 0 0 0 1px rgba(127,212,232,.3); }
+  .warn { font-size: 13px; line-height: 1.5; color: #3a4046; }
+  .hidden { display: none !important; }
+  svg.traces { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .42; pointer-events: none; }
+  @media (max-width: 560px) { body { padding: 14px; } .readout .big { font-size: 30px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="plate rail">
+    <div style="display:flex;align-items:baseline;gap:12px">
+      <span class="etch wordmark">SWARMQUANTUM</span>
+      <span class="etch mono" style="font-size:12px;opacity:.72">wallet</span>
+    </div>
+    <div class="row mono" style="font-size:12.5px;align-items:center">
+      <span style="display:flex;align-items:center;gap:7px;color:var(--engrave)">
+        <span class="led" id="led"></span><span id="netstate">not connected</span>
+      </span>
+      <label style="display:flex;align-items:center;gap:8px">
+        <span style="margin:0;color:var(--engrave)">node</span>
+        <input type="url" id="nodeUrl" value="http://127.0.0.1:19777" style="width:230px;min-height:36px">
+      </label>
+      <button id="connect" style="min-height:36px">Connect</button>
+    </div>
+  </div>
+
+  <div class="cols">
+
+    <div class="plate col-wallet">
+      <svg class="traces" viewBox="0 0 440 520" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="#5b636a" stroke-width="1.3">
+          <path d="M18 90 H70 L86 106 V210 H30"></path><path d="M400 150 H346 L330 166 V300"></path>
+        </g>
+        <g fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1" transform="translate(0,1)">
+          <path d="M18 90 H70 L86 106 V210 H30"></path><path d="M400 150 H346 L330 166 V300"></path>
+        </g>
+        <g fill="#5b636a"><circle cx="30" cy="210" r="3.2"></circle><circle cx="330" cy="300" r="3.2"></circle></g>
+      </svg>
+
+      <div style="position:relative;display:flex;align-items:center;justify-content:space-between">
+        <h1 class="etch">Wallet</h1>
+        <span class="etch mono" style="font-size:11.5px;opacity:.75">ML-DSA-44</span>
+      </div>
+
+      <!-- no wallet yet -->
+      <div id="noWallet" style="position:relative;display:flex;flex-direction:column;gap:14px">
+        <p class="note">Create a key or open one you already have. Keys never leave this page, and they are not stored in the browser: when you close the tab, the key is gone and only your file remains.</p>
+        <div class="row">
+          <button class="primary" id="create" style="flex:1 1 180px">Create a wallet</button>
+          <button id="openBtn" style="flex:1 1 140px">Open key file</button>
+          <input type="file" id="openFile" accept=".key,text/plain" class="hidden">
+        </div>
+      </div>
+
+      <!-- wallet loaded -->
+      <div id="hasWallet" class="hidden" style="position:relative;display:flex;flex-direction:column;gap:18px">
+        <div class="well readout">
+          <div class="lbl" style="margin-bottom:9px">Balance</div>
+          <div class="big mono" id="balance">0.00000000</div>
+          <div style="font-size:14px;letter-spacing:.2em;color:#8f979f;margin-top:6px">SQT</div>
+        </div>
+
+        <div>
+          <div class="etch" style="font-size:12.5px;letter-spacing:.14em;margin-bottom:8px">Your address</div>
+          <div class="well" style="padding:13px 14px;display:flex;align-items:center;gap:12px">
+            <span class="mono" id="address" style="font-size:12.5px;color:#aeb6bd;word-break:break-all;flex:1 1 auto;min-width:0"></span>
+            <button id="copy" style="flex:0 0 auto">Copy</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:13px">
+          <div class="etch" style="font-size:12.5px;letter-spacing:.14em">Send</div>
+          <label><span>To</span><input type="text" id="to" placeholder="sqt1…" autocomplete="off"></label>
+          <div class="row">
+            <label style="flex:1 1 150px;min-width:0"><span>Amount</span><input type="text" id="amount" placeholder="0.00000000" autocomplete="off"></label>
+            <label style="flex:0 1 130px;min-width:0"><span>Fee</span><input type="text" id="fee" value="0.10000000"></label>
+          </div>
+          <button class="primary" id="send">Sign and send</button>
+          <div id="sendMsg"></div>
+        </div>
+
+        <div class="row">
+          <button id="download" style="flex:1 1 auto">Save key file</button>
+          <button id="close" style="flex:0 1 auto">Close wallet</button>
+        </div>
+        <p class="warn" id="backupWarn">This key has no seed phrase and no recovery. If you lose the file, the balance is gone for good.</p>
+      </div>
+    </div>
+
+    <div class="col-net">
+      <div class="plate" style="padding:24px;position:relative;overflow:hidden">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px">
+          <h2 class="etch">Training quality of the last block</h2>
+          <span class="etch mono" style="font-size:11.5px;opacity:.75">7 nanos · 24 steps · 64 spins</span>
+        </div>
+        <p class="note" style="margin:0 0 20px">Every block proves a swarm trained down the energy of its own Ising lattice. Past the gate the block is valid; the further left, the closer the swarm came to the true ground state.</p>
+        <div class="well" style="padding:20px 20px 16px">
+          <div class="mono" style="display:flex;justify-content:space-between;font-size:11.5px;color:#6d757c;margin-bottom:10px">
+            <span>ground state −28 916</span><span>gate −18 000</span>
+          </div>
+          <div class="gauge"><div class="fill" id="gaugeFill" style="width:0%"></div><div class="tip" id="gaugeTip" style="left:100%"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:13px">
+            <span class="mono" id="tipEnergy" style="font-size:26px;color:var(--oxide)">—</span>
+            <span style="font-size:13px;color:#7d868e" id="gaugePct">waiting for a node</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="plate tile"><div class="etch" style="font-size:12px;letter-spacing:.14em;margin-bottom:9px">Height</div><div class="v mono" id="height">—</div><div class="u">blocks</div></div>
+        <div class="plate tile"><div class="etch" style="font-size:12px;letter-spacing:.14em;margin-bottom:9px">Difficulty</div><div class="v mono" id="difficulty">—</div><div class="u">attempts per block</div></div>
+        <div class="plate tile"><div class="etch" style="font-size:12px;letter-spacing:.14em;margin-bottom:9px">Peers</div><div class="v mono" id="peers">—</div><div class="u" id="mempool">mempool —</div></div>
+      </div>
+
+      <div class="plate" style="padding:22px 24px">
+        <h2 class="etch" style="margin-bottom:14px">Recent blocks</h2>
+        <div class="well" id="blocks" style="overflow:hidden">
+          <div class="listrow mono" style="border-top:0;color:#6d757c">Connect to a node to see blocks.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import {
+  newKeypair, serializeKey, parseKeyFile, addressFromPubkey,
+  buildSignedTransfer, isAddress, rpc, formatSqt, parseSqt,
+  ENERGY_GATE, GROUND_STATE,
+} from './app.js';
+
+const $ = (id) => document.getElementById(id);
+let keys = null;
+let address = null;
+let nodeUrl = $('nodeUrl').value;
+let poll = null;
+
+function show(el, on) { el.classList.toggle('hidden', !on); }
+function msg(el, text, kind) {
+  el.innerHTML = '';
+  if (!text) return;
+  const d = document.createElement('div');
+  d.className = `msg ${kind}`;
+  d.textContent = text;
+  el.appendChild(d);
+}
+
+function setWallet(k) {
+  keys = k;
+  address = k ? addressFromPubkey(k.publicKey) : null;
+  show($('noWallet'), !k);
+  show($('hasWallet'), !!k);
+  if (k) $('address').textContent = address;
+  refreshBalance();
+}
+
+async function refreshBalance() {
+  if (!keys || !address) return;
+  try {
+    const r = await rpc(nodeUrl, 'getbalance', { address });
+    $('balance').textContent = formatSqt(r.balance);
+  } catch { /* the network panel reports connection trouble */ }
+}
+
+async function refreshNetwork() {
+  try {
+    const info = await rpc(nodeUrl, 'getinfo');
+    $('led').classList.add('on');
+    $('netstate').textContent = 'synced';
+    $('height').textContent = Number(info.height).toLocaleString('en-US').replace(/,/g, ' ');
+    $('peers').textContent = info.peers;
+    $('mempool').textContent = `mempool ${info.mempool}`;
+    const diff = Number(info.difficulty);
+    $('difficulty').textContent = diff.toLocaleString('en-US', { maximumFractionDigits: 0 }).replace(/,/g, ' ');
+
+    const e = Number(info.tip_energy);
+    if (e < 0) {
+      const frac = Math.max(0, Math.min(1, (e - ENERGY_GATE) / (GROUND_STATE - ENERGY_GATE)));
+      $('gaugeFill').style.width = `${(frac * 100).toFixed(1)}%`;
+      $('gaugeTip').style.left = `${((1 - frac) * 100).toFixed(1)}%`;
+      $('tipEnergy').textContent = `−${Math.abs(e).toLocaleString('en-US').replace(/,/g, ' ')}`;
+      $('gaugePct').textContent = `${Math.round(frac * 100)}% of the way to ground state`;
+    }
+    await refreshBlocks(info.height);
+    await refreshBalance();
+  } catch (err) {
+    $('led').classList.remove('on');
+    $('netstate').textContent = 'not connected';
+  }
+}
+
+/** Short form for a block reward, so the genesis premine does not wrap. */
+function compactSqt(units) {
+  const whole = BigInt(units) / 100000000n;
+  if (whole >= 1000000000n) return `${(Number(whole) / 1e9).toFixed(0)} B SQT`;
+  if (whole >= 1000000n) return `${(Number(whole) / 1e6).toFixed(0)} M SQT`;
+  return `${whole} SQT`;
+}
+
+async function refreshBlocks(tip) {
+  const box = $('blocks');
+  const rows = [];
+  for (let h = tip; h > Math.max(-1, tip - 5); h--) {
+    try { rows.push(await rpc(nodeUrl, 'getblock', { height: h })); } catch { break; }
+  }
+  box.innerHTML = '';
+  if (!rows.length) {
+    box.innerHTML = '<div class="listrow mono" style="border-top:0;color:#6d757c">No blocks yet.</div>';
+    return;
+  }
+  for (const b of rows) {
+    const row = document.createElement('div');
+    row.className = 'listrow mono';
+    row.innerHTML = `
+      <span style="flex:0 0 62px;color:var(--oxide)">${Number(b.height).toLocaleString('en-US').replace(/,/g, ' ')}</span>
+      <span style="flex:1 1 auto;min-width:0;color:#8a9299;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b.hash.slice(0, 40)}</span>
+      <span style="flex:0 0 86px;text-align:right;color:#aeb6bd;white-space:nowrap">${compactSqt(b.reward)}</span>`;
+    box.appendChild(row);
+  }
+}
+
+$('connect').addEventListener('click', () => {
+  nodeUrl = $('nodeUrl').value.trim();
+  refreshNetwork();
+  if (poll) clearInterval(poll);
+  poll = setInterval(refreshNetwork, 10000);
+});
+
+$('create').addEventListener('click', () => {
+  const k = newKeypair();
+  setWallet(k);
+  downloadKey();
+  msg($('sendMsg'), 'Wallet created. Your key file has been saved — back it up now.', 'ok');
+});
+
+$('openBtn').addEventListener('click', () => $('openFile').click());
+$('openFile').addEventListener('change', async (ev) => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  try {
+    setWallet(parseKeyFile(await f.text()));
+  } catch (e) {
+    alert(e.message);
+  }
+  ev.target.value = '';
+});
+
+function downloadKey() {
+  if (!keys) return;
+  const blob = new Blob([serializeKey(keys)], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${address.slice(0, 12)}.key`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+$('download').addEventListener('click', downloadKey);
+
+$('close').addEventListener('click', () => {
+  if (keys) keys.secretKey.fill(0);
+  setWallet(null);
+  msg($('sendMsg'), '', '');
+});
+
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(address);
+    $('copy').textContent = 'Copied';
+    setTimeout(() => { $('copy').textContent = 'Copy'; }, 1600);
+  } catch { /* clipboard blocked; the address is selectable */ }
+});
+
+$('send').addEventListener('click', async () => {
+  const to = $('to').value.trim();
+  msg($('sendMsg'), '', '');
+  if (!isAddress(to)) return msg($('sendMsg'), 'That destination is not a valid sqt1 address.', 'err');
+  let amount, fee;
+  try { amount = parseSqt($('amount').value); fee = parseSqt($('fee').value); }
+  catch (e) { return msg($('sendMsg'), e.message, 'err'); }
+  if (amount <= 0n) return msg($('sendMsg'), 'Enter an amount above zero.', 'err');
+
+  $('send').disabled = true;
+  try {
+    const acct = await rpc(nodeUrl, 'getbalance', { address });
+    if (BigInt(acct.balance) < amount + fee) {
+      throw new Error(`Not enough SQT. You have ${formatSqt(acct.balance)}, this needs ${formatSqt(amount + fee)}.`);
+    }
+    const hex = buildSignedTransfer(keys, to, amount, fee, BigInt(acct.nonce), false);
+    const r = await rpc(nodeUrl, 'sendrawtransaction', { hex });
+    msg($('sendMsg'), `Sent. Transaction ${r.txid.slice(0, 16)}… is in the mempool and will confirm in a block.`, 'ok');
+    $('to').value = '';
+    $('amount').value = '';
+    refreshBalance();
+  } catch (e) {
+    msg($('sendMsg'), e.message, 'err');
+  } finally {
+    $('send').disabled = false;
+  }
+});
+
+setWallet(null);
+$('connect').click();
+</script>
+</body>
+</html>

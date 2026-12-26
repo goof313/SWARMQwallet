@@ -1,0 +1,55 @@
+# SWARMQwallet
+
+The web wallet for [SWARMQuantum](https://github.com/goof313/SWARMQuantum).
+Holds SQT, signs transactions with ML-DSA-44 in the browser, and shows what the
+network is doing — including how well the last block's swarm actually trained.
+
+No backend. It is a static page that talks to a node over JSON-RPC.
+
+## Run it
+
+```bash
+python3 -m http.server 8080
+```
+
+Open `http://127.0.0.1:8080`, point the node field at any SWARMQuantum node
+(`http://127.0.0.1:19777` by default) and press Connect. Nodes send permissive
+CORS headers, so the page reaches them directly.
+
+To serve it publicly, put the files behind any static host or reverse proxy.
+
+## What it does
+
+- Create a key, or open a `.key` file made here or by `swarmqwallet-cli`
+- Show your address and balance
+- Send SQT, signed in the page
+- Show chain height, difficulty, peers, recent blocks, and the energy the last
+  block's swarm reached against the gate and the lattice ground state
+
+## Keys
+
+Keys live in memory for the life of the tab and are **never written to browser
+storage**. Creating a wallet immediately downloads the key file; that file is
+the only copy.
+
+ML-DSA-44 keys are 1 312-byte public and 2 560-byte secret, with no seed phrase
+and no derivation path. A key is a file. Lose it and the balance is gone — there
+is no recovery.
+
+The format matches `swarmqwallet-cli`, so keys move between the two.
+
+## Why the crypto is vendored
+
+`vendor/crypto.js` is a bundle of `@noble/post-quantum`, `@noble/hashes` and
+`@scure/base`, built by `tools/build-vendor.sh`. A wallet should not fetch its
+own signing code from a third party at page load, and vendoring means it works
+offline. Rebuild it when you bump versions.
+
+## Interoperability
+
+`app.js` mirrors the Rust reference byte for byte: the address derivation
+(including the quantum-state commitment), the signing message, and the wire
+encoding of a transaction. Both sides implement ML-DSA-44 from FIPS 204, so a
+signature made in this page verifies on a node — this is tested, not assumed.
+
+MIT licensed.
