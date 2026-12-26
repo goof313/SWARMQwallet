@@ -6,7 +6,16 @@ network is doing — including how well the last block's swarm actually trained.
 
 No backend. It is a static page that talks to a node over JSON-RPC.
 
-## Run it
+## Use it
+
+Hosted at **https://goof313.github.io/SWARMQwallet/** once Pages is enabled on
+the repository (Settings, Pages, source "GitHub Actions"). Every push to main
+redeploys it.
+
+A wallet is worth running yourself, though. Every release ships the exact files
+that are served, with checksums, so you can verify and host your own copy.
+
+## Run it locally
 
 ```bash
 python3 -m http.server 8080
@@ -17,6 +26,15 @@ Open `http://127.0.0.1:8080`, point the node field at any SWARMQuantum node
 CORS headers, so the page reaches them directly.
 
 To serve it publicly, put the files behind any static host or reverse proxy.
+The page is plain static files with no build step and no backend.
+
+### Reaching a node from the hosted page
+
+A page served over HTTPS calling a node on `http://127.0.0.1` is a
+public-to-private request, so the browser sends a preflight first and Chrome
+additionally requires `Access-Control-Allow-Private-Network`. SWARMNode answers
+both, so this works — but only against a node new enough to do so. If the
+wallet cannot reach your node, update the node before anything else.
 
 ## What it does
 

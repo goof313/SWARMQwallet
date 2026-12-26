@@ -1,0 +1,31 @@
+name: release
+
+# A wallet should be verifiable and self-hostable, so every release ships the
+# exact files that are served, with checksums.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the bundle
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          mkdir -p "swarmqwallet-${VER}"
+          cp index.html app.js README.md LICENSE "swarmqwallet-${VER}/"
+          cp -r vendor "swarmqwallet-${VER}/"
+          tar -czf "swarmqwallet-${VER}.tar.gz" "swarmqwallet-${VER}"
+          zip -qr "swarmqwallet-${VER}.zip" "swarmqwallet-${VER}"
+          sha256sum "swarmqwallet-${VER}.tar.gz" "swarmqwallet-${VER}.zip" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            *.tar.gz
+            *.zip
+            SHA256SUMS.txt
