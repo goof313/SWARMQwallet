@@ -8,9 +8,16 @@ No backend. It is a static page that talks to a node over JSON-RPC.
 
 ## Use it
 
-Hosted at **https://goof313.github.io/SWARMQwallet/** once Pages is enabled on
-the repository (Settings, Pages, source "GitHub Actions"). Every push to main
-redeploys it.
+Hosted at **https://lifecompute.ai/swarmquantum/wallet/**, part of the
+[SWARMQuantum site](https://lifecompute.ai/swarmquantum/). That copy has the same
+`app.js` and `vendor/crypto.js` as this repository; only the page around them is
+split into separate CSS and JS files so it fits the site's strict content security
+policy. Miners can also watch their rigs on the
+[mining dashboard](https://lifecompute.ai/swarmquantum/dashboard/).
+
+This repository's `index.html` is still the single-file version, and is what the
+release zip contains. The old GitHub Pages address
+(`https://goof313.github.io/SWARMQwallet/`) is no longer the main home.
 
 A wallet is worth running yourself, though. Every release ships the exact files
 that are served, with checksums, so you can verify and host your own copy.
